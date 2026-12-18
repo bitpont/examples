@@ -1,0 +1,28 @@
+{
+  "resource": "gmx.markets",
+  "state": "available",
+  "observedAt": 1735689600000,
+  "data": {
+    "network": "arbitrum",
+    "markets": [
+      {
+        "symbol": "ETH/USD [WETH-USDC]",
+        "address": "0x1111111111111111111111111111111111111111",
+        "available": true,
+        "longInterest": "1000000000000000000000000000000000001",
+        "shortInterest": "1000000000000000000000000000000000000"
+      },
+      {
+        "symbol": "BTC/USD [BTC-USDC]",
+        "address": "0x2222222222222222222222222222222222222222",
+        "available": true,
+        "longInterest": "2500000000000000000000000000000000000",
+        "shortInterest": "2750000000000000000000000000000000000"
+      },
+      {
+        "symbol": "EXAMPLE/USD",
+        "available": false
+      }
+    ]
+  }
+}
