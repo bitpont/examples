@@ -1,0 +1,34 @@
+{
+  "name": "swap-receipt",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "displayName": "Solana Swap Receipts",
+  "description": "Compare a SOL to USDC quote with the destination SPL token account balance change.",
+  "usecase": "DeFi",
+  "keywords": [
+    "solana",
+    "swap",
+    "receipt",
+    "spl-token",
+    "usdc",
+    "nodejs"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "test": "node --test",
+    "ci": "node --test"
+  },
+  "create-solana-dapp": {
+    "instructions": [
+      "Run the offline USDC receipt example:",
+      "+{pm} run start",
+      "Run the offline tests:",
+      "+{pm} run test"
+    ]
+  },
+  "license": "MIT"
+}

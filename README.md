@@ -1,5 +1,22 @@
 # Bitpont examples
 
+## Did the swap reach its minimum?
+
+The [Solana starter](solana-swap-receipt) shows why the ending balance can be misleading. A token account that moves from 2.50 to 102.25 USDC received **99.75 USDC**. That is less than the 100 USDC estimate and more than a 99.50 USDC minimum.
+
+Run the offline example and tests from the repository root with Node.js 20 or later.
+
+```sh
+node solana-swap-receipt/index.js
+node --test solana-swap-receipt/swap.test.js
+```
+
+To inspect a separate live estimate, run `node solana-swap-receipt/index.js --quote`. This sends a public request for 1 SOL to USDC with 50 bps slippage. Review a new [SOL to USDC quote](https://www.bitpont.com/swap/sol/usdc/) and [fees](https://www.bitpont.com/fees/) before any wallet approval. The starter never prepares, signs or submits trades.
+
+The [standalone starter](solana-swap-receipt/LICENSE) is available under MIT. The other examples keep their [integration license](LICENSE).
+
+## GMX and Pipedream
+
 Read GMX open interest in a Pipedream workflow or export a snapshot to a spreadsheet. Both paths use the same [Node.js step](pipedream/gmx.mjs). No wallet, key or dependencies are needed.
 
 ## See what rounding hides
@@ -36,7 +53,7 @@ node snapshot.mjs --live --csv > gmx.csv
 
 Choose a new file each time. Shell redirection can truncate an existing file even if the request fails. In your spreadsheet's CSV importer, disable automatic type detection and select **Text** for the address, `long_raw` and `short_raw` columns before loading. Quoting alone cannot prevent spreadsheet rounding. The [exporter](spreadsheet.mjs) converts `observedAt` to UTC and labels each row `bitpont` or `synthetic`.
 
-Omit `--csv` for JSON. Only `--live` contacts Bitpont from the command line. The Pipedream step always requests live data.
+Omit `--csv` for JSON. For the GMX example, only `--live` contacts Bitpont from the command line. The Pipedream step always requests live data.
 
 ## Test
 
