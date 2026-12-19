@@ -1,5 +1,9 @@
 # Bitpont examples
 
+[Run a live API request on Bitpont.com](https://www.bitpont.com/help/ai-agents/#agent-try) without a local setup. Choose **Find USDC and ETH swap pairs on Base**, click **Run example** and follow the returned path to [the Base market](https://www.bitpont.com/swap/base/usdc/eth/).
+
+For market data, [view the GMX response](https://www.bitpont.com/api/v1/read/gmx.markets) or [schedule the same read in Pipedream](#schedule-a-pipedream-read). The examples below also cover a separate Solana receipt.
+
 ## Did the swap reach its minimum?
 
 The [Solana starter](solana-swap-receipt) shows why the ending balance can be misleading. A token account that moves from 2.50 to 102.25 USDC received **99.75 USDC**. That is less than the 100 USDC estimate and more than a 99.50 USDC minimum.
@@ -18,6 +22,8 @@ The [standalone starter](solana-swap-receipt/LICENSE) is available under MIT. Th
 ## GMX and Pipedream
 
 Read GMX open interest in a Pipedream workflow or export a snapshot to a spreadsheet. Both paths use the same [Node.js step](pipedream/gmx.mjs). No wallet, key or dependencies are needed.
+
+To request one current snapshot from Bitpont, run `node snapshot.mjs --live` from the repository root with Node.js 24. Check `observedAt` before using the values. The commands in the next section use a saved fixture.
 
 ## See what rounding hides
 
