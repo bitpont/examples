@@ -47,6 +47,12 @@ for (const state of ["partial", "stale", "unavailable"]) {
   });
 }
 
+test("stale source data cannot become an available snapshot", async t => {
+  const request = mockAPI(t, { ...fixture, freshness: "stale" });
+  await assert.rejects(step.run(), /No usable GMX snapshot/);
+  assert.equal(request.mock.callCount(), 1);
+});
+
 for (const bad of [null, 1, "1e9", "-1", ""]) {
   test("reject invalid raw interest " + JSON.stringify(bad), async t => {
     const copy = structuredClone(fixture);

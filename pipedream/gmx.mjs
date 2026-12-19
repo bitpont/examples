@@ -9,11 +9,11 @@ export default defineComponent({
     }
     if (!response.ok) throw new Error("HTTP " + response.status);
 
-    const { resource, state, observedAt, data } = await response.json();
-    if (resource !== "gmx.markets" || state !== "available" ||
+    const { resource, state, freshness, observedAt, data } = await response.json();
+    if (resource !== "gmx.markets" || state !== "available" || freshness === "stale" ||
         !Number.isSafeInteger(observedAt) || observedAt <= 0 ||
         typeof data?.network !== "string" || !data.network || !Array.isArray(data.markets)) {
-      throw new Error("No usable GMX snapshot. State: " + state);
+      throw new Error("No usable GMX snapshot. State: " + state + ", freshness: " + freshness);
     }
     const rows = data.markets.filter(m => m.available === true).map(m => {
       const amounts = [m.longInterest, m.shortInterest];
