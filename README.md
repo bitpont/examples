@@ -6,6 +6,8 @@ For market data, [view the GMX response](https://www.bitpont.com/api/v1/read/gmx
 
 ## Did the swap reach its minimum?
 
+For a Jupiter swap through Bitpont, open [Portfolio Activity](https://www.bitpont.com/portfolio/activity/) with the original workspace and execution ID. The [receipt guide](https://www.bitpont.com/help/ai-agents/verified-swap-receipts/) explains how to check the actual output and fee separately.
+
 The [Solana starter](solana-swap-receipt) shows why the ending balance can be misleading. A token account that moves from 2.50 to 102.25 USDC received **99.75 USDC**. That is less than the 100 USDC estimate and more than a 99.50 USDC minimum.
 
 Run the offline example and tests from the repository root with Node.js 20 or later.

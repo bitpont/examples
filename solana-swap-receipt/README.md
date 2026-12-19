@@ -2,6 +2,10 @@
 
 A quote estimates 100 USDC and specifies a minimum of 99.50 USDC. The recipient already has 2.50 USDC and ends with 102.25 USDC. Did the account receive enough?
 
+## Verify a Bitpont execution
+
+For a Jupiter swap through Bitpont, open [Portfolio Activity](https://www.bitpont.com/portfolio/activity/) in the original private workspace and use the execution ID under **Trade receipt**. Match the transaction, recipient and mint. Compare `actualOutput` with `minimumOutput` only if both are known. Check the [fee receipt](https://www.bitpont.com/help/ai-agents/verified-swap-receipts/) separately. Keep workspace keys out of this example.
+
 ## Run the offline example
 
 Use Node.js 20 or newer. No packages, credentials, wallet or RPC connection are required.
@@ -39,6 +43,8 @@ node index.js --quote
 ```
 
 Only this command contacts [Bitpont's API](https://www.bitpont.com/developers/api-reference/). It sends one public SOL to USDC quote request with the two mints, input amount and 50 basis points of slippage. It displays the current estimate, minimum and quoted fee separately. The live quote has no matching receipt and stays separate from the offline example.
+
+The live client checks Bitpont’s 40 bps rate, treasury authority, fee mint, USDC collection account and reported fee amount. An output fee can differ by one base unit due to rounding. When the service supplies a timestamp, this example requires a quote served less than 20 seconds ago and allows up to 30 seconds of forward clock skew. It rejects a ready flag without a positive fee and a ready collection account. An estimate marked **not ready** can still be displayed. Neither a quote nor a local balance change proves that the fee was collected.
 
 Bitpont contributed this template and may collect a [fee](https://www.bitpont.com/fees/) if you independently execute a swap. You can compare the estimate with a fresh [SOL to USDC quote](https://www.bitpont.com/swap/sol/usdc/) in a browser. Quotes can change. This program never opens the app, accesses a wallet, prepares a trade, signs or submits a transaction. It grants no permissions and stores no credentials.
 

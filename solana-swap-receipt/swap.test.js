@@ -76,7 +76,11 @@ const sample = {
   submitted: false,
   slippageBps: 50,
   feeReady: true,
-  fee: { amountSource: 'provider', amount: '400000', side: 'output', mint: USDC },
+  fee: {
+    amountSource: 'provider', amount: '401606', side: 'output', mint: USDC,
+    feeBps: 40, bps: 40, recipient: 'Dy1rNjNSqYNtdCj2YqKFLp4uytBXEUW712PGatynn74H',
+    account: '3jxYbKdyyVvnucTBMnUEXGiK6BCJvFHuDUcJx9qUCptA', collectionAccountState: 'ready',
+  },
 }
 
 test('the optional request sends only quote parameters and displays the fee in the right units', async () => {
@@ -91,11 +95,11 @@ test('the optional request sends only quote parameters and displays the fee in t
       amount: '1000000000',
       slippageBps: 50,
     })
-    return Response.json({ state: 'available', data: sample })
+    return Response.json({ requestId: 'test', state: 'available', data: sample })
   })
-  assert.equal(response.feeText, '0.400000 USDC')
-  const data = { ...sample, fee: { ...sample.fee, amount: '4000000', mint: SOL, side: 'input' } }
-  const inputFee = await fetchQuote(async () => Response.json({ state: 'available', data }))
+  assert.equal(response.feeText, '0.401606 USDC')
+  const data = { ...sample, fee: { ...sample.fee, amount: '4000000', mint: SOL, side: 'input', account: 'A'.repeat(44) } }
+  const inputFee = await fetchQuote(async () => Response.json({ requestId: 'test', state: 'available', data }))
   assert.equal(inputFee.feeText, '0.004000000 SOL')
 })
 
@@ -108,9 +112,9 @@ test('stale, submitted, mismatched and malformed quotes fail closed', async () =
     { fee: { ...sample.fee, amountSource: 'input-estimate' } },
     { fee: { ...sample.fee, mint: SOL } },
   ]) {
-    await assert.rejects(fetchQuote(async () => Response.json({ state: 'available', data: { ...sample, ...field } })))
+    await assert.rejects(fetchQuote(async () => Response.json({ requestId: 'test', state: 'available', data: { ...sample, ...field } })))
   }
-  await assert.rejects(fetchQuote(async () => Response.json({ state: 'stale', data: sample })))
+  await assert.rejects(fetchQuote(async () => Response.json({ requestId: 'test', state: 'stale', data: sample })))
   await assert.rejects(
     fetchQuote(async () => Response.json({}, { status: 429 })),
     /429/,
@@ -119,4 +123,70 @@ test('stale, submitted, mismatched and malformed quotes fail closed', async () =
     fetchQuote(async () => Response.json('x'.repeat(65537))),
     /too large/,
   )
+})
+
+test('rejects explicit stale freshness even with an available state', async () => {
+  await assert.rejects(fetchQuote(async () => Response.json({
+    requestId: 'test', state: 'available', freshness: 'stale', data: sample,
+  })), /available/)
+})
+
+test('rejects inconsistent fee terms and unsubstantiated collection readiness', async () => {
+  for (const patch of [
+    { feeBps: 0 }, { bps: 39 }, { feeBps: undefined }, { bps: undefined },
+    { recipient: 'B'.repeat(44) }, { amount: '0' }, { account: null },
+    { account: 'invalid' }, { account: 'B'.repeat(44) }, { amount: '400000' }, { account: undefined }, { collectionAccountState: 'missing' },
+    { collectionAccountState: 'invalid' }, { collectionAccountState: 'unavailable' },
+    { collectionAccountState: undefined },
+  ]) {
+    const data = { ...sample, fee: { ...sample.fee, ...patch } }
+    await assert.rejects(fetchQuote(async () => Response.json({ requestId: 'test', state: 'available', data })), /fee/)
+  }
+})
+
+test('an unavailable collection account remains explicitly not ready', async () => {
+  const fee = { ...sample.fee, account: null, collectionAccountState: 'unavailable' }
+  const data = { ...sample, fee, feeReady: false }
+  const result = await fetchQuote(async () => Response.json({ requestId: 'test', state: 'available', freshness: 'unknown', data }))
+  assert.equal(result.feeReady, false)
+  assert.equal(result.feeText, '0.401606 USDC')
+})
+
+const checkResponse = (data, fields = {}) => fetchQuote(async () => Response.json({
+  requestId: 'test', state: 'available', data, ...fields,
+}))
+
+test('allows one base unit of rounding only on the net output fee', async () => {
+  for (const amount of ['401605', '401607']) {
+    await checkResponse({ ...sample, fee: { ...sample.fee, amount } })
+  }
+  for (const amount of ['401604', '401608']) {
+    await assert.rejects(checkResponse({ ...sample, fee: { ...sample.fee, amount } }), /fee amount/)
+  }
+  const fee = { ...sample.fee, side: 'input', mint: SOL, account: 'A'.repeat(44), amount: '3999999' }
+  await assert.rejects(checkResponse({ ...sample, fee }), /fee amount/)
+  await assert.rejects(checkResponse({ ...sample, feeReady: false }), /collection/)
+})
+
+test('requires a request ID and a complete matching quote request', async () => {
+  for (const requestId of [undefined, '  ', 1]) await assert.rejects(checkResponse(sample, { requestId }))
+  for (const key of ['amount', 'inputMint', 'outputMint', 'slippageBps', 'submitted', 'feeReady']) {
+    await assert.rejects(checkResponse({ ...sample, [key]: undefined }))
+  }
+})
+
+test('rejects adverse markers, errors and expired timestamps on the envelope or quote', async t => {
+  const now = 1800000000000
+  t.mock.method(Date, 'now', () => now)
+  await checkResponse(sample, { servedAt: now - 19999, expiresAt: now + 1 })
+  for (const flag of [
+    { error: {} }, { error: '' }, { available: false }, { state: 'partial' }, { status: 'pending' },
+    { freshness: 'expired' }, { partial: true }, { isPartial: true }, { degraded: true },
+    { stale: true }, { expired: true }, { executable: true }, { submitted: true },
+    { servedAt: now - 20000 }, { servedAt: now + 30001 }, { expiresAt: now },
+    { servedAt: now + 100, expiresAt: now + 90 }, { expiresAt: 'unknown' },
+  ]) {
+    await assert.rejects(checkResponse(sample, flag))
+    await assert.rejects(checkResponse({ ...sample, ...flag }))
+  }
 })
