@@ -43,6 +43,19 @@ short  1000000000000000000000000000000000000
 
 Converting both values to JavaScript `Number` makes them equal. Keep the digits as strings and use `BigInt` for integer arithmetic. These values have no unit conversion applied.
 
+## Compare two GMX snapshots
+
+Run `node compare.mjs` with Node.js 24.2 or newer. The [offline example](compare.mjs)
+uses the fixture to build two synthetic snapshots one minute apart. The first
+market's long interest falls by one raw unit (`"-1"`) and its short interest
+stays unchanged (`"0"`). The second market is missing from the later snapshot,
+so its status is `missing-after` and both changes are `null`.
+
+Pass two saved Pipedream results to `compare(before, after)` in time order.
+It matches by network and case-insensitive market address, keeps both
+observation times and returns signed changes as decimal strings. Rows seen
+only in the second snapshot have status `missing-before`.
+
 ## Schedule a Pipedream read
 
 1. Add a schedule trigger and a [Node.js step](https://pipedream.com/docs/workflows/building-workflows/code/nodejs) named `gmx`.

@@ -8,7 +8,7 @@ node --test
 
 ## A first contribution
 
-Add a small example that compares two synthetic snapshots by network and market address, preserving raw integer precision.
+Use the [GMX comparison](compare.mjs) as a pattern when contributing a market example. Keep raw amounts as strings and include a synthetic case for missing rows.
 
 Check existing issues before starting. Include the expected behavior, a minimal test and the command you used to verify it. Use fabricated identifiers and amounts. Keep live requests opt-in. Avoid committing private logs, credentials or account data. See [security reporting](SECURITY.md) for private issues.
 
