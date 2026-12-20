@@ -4,6 +4,10 @@
 
 For market data, [view the GMX response](https://www.bitpont.com/api/v1/read/gmx.markets) or [schedule the same read in Pipedream](#schedule-a-pipedream-read). The examples below also cover a separate Solana receipt.
 
+## Compare lending markets without a wallet
+
+Choose **Base** in [Bitpont Earn](https://www.bitpont.com/earn/explore/) and [open five Base results from the API](https://www.bitpont.com/api/v1/read/earn.opportunities?network=base&limit=5). Check `state`, `freshness` and `data.stale`. Pick one current row from `data.rows` and match its protocol and token address before comparing rates. [Estimate the effect of entry and exit costs](https://www.bitpont.com/help/ai-agents/compare-earn-yield-and-costs/) over the same holding period.
+
 ## Did the swap reach its minimum?
 
 For a Jupiter swap through Bitpont, open [Portfolio Activity](https://www.bitpont.com/portfolio/activity/) with the original workspace and execution ID. The [receipt guide](https://www.bitpont.com/help/ai-agents/verified-swap-receipts/) explains how to check the actual output and fee separately.
@@ -26,6 +30,8 @@ The [standalone starter](solana-swap-receipt/LICENSE) is available under MIT. Th
 Read GMX open interest in a Pipedream workflow or export a snapshot to a spreadsheet. Both paths use the same [Node.js step](pipedream/gmx.mjs). No wallet, key or dependencies are needed.
 
 To request one current snapshot from Bitpont, run `node snapshot.mjs --live` from the repository root with Node.js 24. Check `observedAt` before using the values. The commands in the next section use a saved fixture.
+
+To check a market in chat, [connect to Bitpont’s hosted MCP](https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/) and inspect `bitpont_read_gmx_markets` with `bitpont_getTool`. This public read takes no arguments. Match the market address and observation time against the live response, then open [BTC](https://www.bitpont.com/perps/arbitrum/btc/) or [ETH](https://www.bitpont.com/perps/arbitrum/eth/) on Bitpont.
 
 ## See what rounding hides
 
