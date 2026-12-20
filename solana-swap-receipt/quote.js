@@ -4,6 +4,7 @@ import { SOL, USDC, format, readQuote, units } from './swap.js'
 // A quote cannot establish that the account actually received a fee.
 const TREASURY = 'Dy1rNjNSqYNtdCj2YqKFLp4uytBXEUW712PGatynn74H'
 
+const SOL_ACCOUNT = 'B3HiHN6tDz2frTVYCn29fcS8n1qV1jmR3Q27PPhvqrzh'
 const USDC_ACCOUNT = '3jxYbKdyyVvnucTBMnUEXGiK6BCJvFHuDUcJx9qUCptA'
 const FEE_BPS = 40
 const unavailable = ['degraded', 'partial', 'stale', 'expired', 'unavailable', 'error', 'pending']
@@ -74,8 +75,7 @@ export async function fetchQuote(request = fetch) {
     fee.mint !== (inputFee ? SOL : USDC) ||
     !['provider', `${fee.side}-estimate`].includes(fee.amountSource) ||
     !['ready', 'missing', 'invalid', 'unavailable'].includes(fee.collectionAccountState) ||
-    (fee.account !== null && (typeof fee.account !== 'string' || !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(fee.account))) ||
-    (!inputFee && fee.account !== null && fee.account !== USDC_ACCOUNT) ||
+    (fee.account !== null && fee.account !== (inputFee ? SOL_ACCOUNT : USDC_ACCOUNT)) ||
     typeof data.feeReady !== 'boolean'
   ) {
     throw new Error('Invalid fee details')

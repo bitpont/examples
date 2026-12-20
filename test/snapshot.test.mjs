@@ -53,6 +53,23 @@ test("stale source data cannot become an available snapshot", async t => {
   assert.equal(request.mock.callCount(), 1);
 });
 
+for (const [layer, select] of [
+  ["response", s => s], ["data", s => s.data], ["eligible market", s => s.data.markets[0]]
+]) {
+  test("reject contradictory markers on the " + layer, async t => {
+    for (const patch of [
+      { error: {} }, { status: "degraded" }, { freshness: "stale" }, { state: "partial" },
+      { stale: true }, { partial: true }, { isPartial: true }, { degraded: true }, { expired: true }
+    ]) {
+      const copy = structuredClone(fixture);
+      Object.assign(select(copy), patch);
+      const request = mockAPI(t, copy);
+      await assert.rejects(step.run(), /No usable GMX snapshot/, JSON.stringify(patch));
+      request.mock.restore();
+    }
+  });
+}
+
 for (const bad of [null, 1, "1e9", "-1", ""]) {
   test("reject invalid raw interest " + JSON.stringify(bad), async t => {
     const copy = structuredClone(fixture);
@@ -62,9 +79,9 @@ for (const bad of [null, 1, "1e9", "-1", ""]) {
   });
 }
 
-for (const [status, message] of [[429, /Retry-After: 45/], [502, /HTTP 502/]]) {
+for (const [status, message] of [[206, /HTTP 206/], [429, /Retry-After: 45/], [502, /HTTP 502/]]) {
   test("report HTTP " + status + " without retry", async t => {
-    const request = mockAPI(t, {}, status);
+    const request = mockAPI(t, fixture, status);
     await assert.rejects(step.run(), message);
     assert.equal(request.mock.callCount(), 1);
   });

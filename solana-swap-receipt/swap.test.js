@@ -71,6 +71,7 @@ test('requires canonical unsigned amounts, the expected pair and a plausible min
   }
 })
 
+const SOL_ACCOUNT = 'B3HiHN6tDz2frTVYCn29fcS8n1qV1jmR3Q27PPhvqrzh'
 const sample = {
   ...quote,
   submitted: false,
@@ -98,7 +99,7 @@ test('the optional request sends only quote parameters and displays the fee in t
     return Response.json({ requestId: 'test', state: 'available', data: sample })
   })
   assert.equal(response.feeText, '0.401606 USDC')
-  const data = { ...sample, fee: { ...sample.fee, amount: '4000000', mint: SOL, side: 'input', account: 'A'.repeat(44) } }
+  const data = { ...sample, fee: { ...sample.fee, amount: '4000000', mint: SOL, side: 'input', account: SOL_ACCOUNT } }
   const inputFee = await fetchQuote(async () => Response.json({ requestId: 'test', state: 'available', data }))
   assert.equal(inputFee.feeText, '0.004000000 SOL')
 })
@@ -115,6 +116,10 @@ test('stale, submitted, mismatched and malformed quotes fail closed', async () =
     await assert.rejects(fetchQuote(async () => Response.json({ requestId: 'test', state: 'available', data: { ...sample, ...field } })))
   }
   await assert.rejects(fetchQuote(async () => Response.json({ requestId: 'test', state: 'stale', data: sample })))
+  await assert.rejects(
+    fetchQuote(async () => Response.json({ requestId: 'test', state: 'available', data: sample }, { status: 206 })),
+    /HTTP 206/,
+  )
   await assert.rejects(
     fetchQuote(async () => Response.json({}, { status: 429 })),
     /429/,
@@ -156,6 +161,13 @@ const checkResponse = (data, fields = {}) => fetchQuote(async () => Response.jso
   requestId: 'test', state: 'available', data, ...fields,
 }))
 
+test('a ready SOL fee cannot use a different collection account', async () => {
+  for (const account of [sample.fee.account, 'A'.repeat(44)]) {
+    const fee = { ...sample.fee, side: 'input', mint: SOL, amount: '4000000', account }
+    await assert.rejects(checkResponse({ ...sample, fee }), /fee/)
+  }
+})
+
 test('allows one base unit of rounding only on the net output fee', async () => {
   for (const amount of ['401605', '401607']) {
     await checkResponse({ ...sample, fee: { ...sample.fee, amount } })
@@ -163,7 +175,7 @@ test('allows one base unit of rounding only on the net output fee', async () => 
   for (const amount of ['401604', '401608']) {
     await assert.rejects(checkResponse({ ...sample, fee: { ...sample.fee, amount } }), /fee amount/)
   }
-  const fee = { ...sample.fee, side: 'input', mint: SOL, account: 'A'.repeat(44), amount: '3999999' }
+  const fee = { ...sample.fee, side: 'input', mint: SOL, account: SOL_ACCOUNT, amount: '3999999' }
   await assert.rejects(checkResponse({ ...sample, fee }), /fee amount/)
   await assert.rejects(checkResponse({ ...sample, feeReady: false }), /collection/)
 })
