@@ -2,7 +2,20 @@
 
 [Run a live API request on Bitpont.com](https://www.bitpont.com/help/ai-agents/#agent-try) without a local setup. Choose **Find USDC and ETH swap pairs on Base**, click **Run example** and follow the returned path to [the Base market](https://www.bitpont.com/swap/base/usdc/eth/).
 
-For market data, [view the GMX response](https://www.bitpont.com/api/v1/read/gmx.markets) or [schedule the same read in Pipedream](#schedule-a-pipedream-read). The examples below also cover a separate Solana receipt.
+For market data, [open Pendle maturities](https://www.bitpont.com/api/v1/read/pendle.markets?network=ethereum&expired=0), [view GMX markets](https://www.bitpont.com/api/v1/read/gmx.markets) or [schedule a GMX read in Pipedream](#schedule-a-pipedream-read). The examples below also cover a separate Solana receipt.
+
+## Find the next Pendle maturities on Ethereum
+
+The [first response](https://www.bitpont.com/api/v1/read/pendle.markets?network=ethereum&expired=0) may omit the nearest expiry. Run [pendle.mjs](pendle.mjs) with Node.js 24.2 or newer to follow the returned cursors and sort the combined results by expiry in UTC.
+
+```sh
+node pendle.mjs
+node pendle.mjs --live
+```
+
+The first command uses two synthetic pages. The second reads up to ten pages from Bitpont without a key or wallet. It stops on stale, incomplete or inconsistent pages and never retries automatically. Check the [shared request limits](https://www.bitpont.com/developers/free-access/) before repeating it.
+
+Use the market address to identify a row and the underlying address to group maturities. Each row keeps its own page observation time. Pages may have been collected at different times. Compare the addresses and dates in [Pendle markets on Bitpont](https://www.bitpont.com/earn/pendle/markets/ethereum/).
 
 ## Compare lending markets without a wallet
 
