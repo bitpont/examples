@@ -44,7 +44,9 @@ Read GMX open interest in a Pipedream workflow or export a snapshot to a spreads
 
 To request one current snapshot from Bitpont, run `node snapshot.mjs --live` from the repository root with Node.js 24. Check `observedAt` before using the values. The commands in the next section use a saved fixture.
 
-To check a market in chat, [connect to Bitpont’s hosted MCP](https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/) and inspect `bitpont_read_gmx_markets` with `bitpont_getTool`. This public read takes no arguments. Match the market address and observation time against the live response, then open [BTC](https://www.bitpont.com/perps/arbitrum/btc/) or [ETH](https://www.bitpont.com/perps/arbitrum/eth/) on Bitpont.
+To check a market in chat, [connect to Bitpont’s hosted MCP](https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/) over Streamable HTTP at `https://www.bitpont.com/api/v1/mcp?catalog=full`. Keep individual tool approvals enabled. Public discovery requires no API key or wallet.
+
+Use `tools/list` and pass each `nextCursor` as the next request’s `params.cursor` until the cursor is absent. The full catalogue has 1,253 tools across 32 pages. Inspect `bitpont_read_gmx_markets` in the list. This public read takes no arguments. If you approve a live read, match the market address and observation time against the snapshot, then open [BTC](https://www.bitpont.com/perps/arbitrum/btc/) or [ETH](https://www.bitpont.com/perps/arbitrum/eth/) on Bitpont.
 
 ## See what rounding hides
 
